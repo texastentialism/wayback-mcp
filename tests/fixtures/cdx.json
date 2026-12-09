@@ -1,0 +1,4 @@
+[["timestamp","original","mimetype","statuscode","digest","length"],
+["20200101213728","https://www.example.com/","text/html","200","JI6OR3QR4CI526JD6TMMNZNV4QPMPQCH","1248"],
+["20200101230031","http://example.com/","text/html","200","JI6OR3QR4CI526JD6TMMNZNV4QPMPQCH","1235"],
+["20200101231047","https://example.com/","text/html","200","JI6OR3QR4CI526JD6TMMNZNV4QPMPQCH","1226"]]

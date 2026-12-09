@@ -1,0 +1,55 @@
+[
+  {
+    "file": "available.json",
+    "url": "https://archive.org/wayback/available?url=example.com&timestamp=20200101",
+    "recordedAt": "2026-11-10T22:46:11.402275+00:00",
+    "status": 200,
+    "contentType": "application/json",
+    "finalUrl": "https://archive.org/wayback/available?url=example.com&timestamp=20200101",
+    "sha256": "616bf03cbbbf74c85c644791394d61ff91fd1639c8058c0deeafea1e82867e67",
+    "bytes": 224
+  },
+  {
+    "file": "cdx.json",
+    "url": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&fl=timestamp,original,mimetype,statuscode,digest,length&filter=statuscode:200&filter=mimetype:text/html&from=2020&to=2020&limit=3",
+    "recordedAt": "2026-11-10T22:46:13.600439+00:00",
+    "status": 200,
+    "contentType": "application/json",
+    "finalUrl": "https://web.archive.org/cdx/search/cdx?url=example.com&output=json&fl=timestamp,original,mimetype,statuscode,digest,length&filter=statuscode:200&filter=mimetype:text/html&from=2020&to=2020&limit=3",
+    "sha256": "fe5eb2493ed2a10f492e3a94916aeb32302222eb80555f464a777b10862d8637",
+    "bytes": 381
+  },
+  {
+    "file": "snapshot.html",
+    "url": "https://web.archive.org/web/20200101231047id_/https://example.com/",
+    "recordedAt": "2026-11-10T22:46:49.880455+00:00",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "finalUrl": "https://web.archive.org/web/20200101231047id_/https://example.com/",
+    "sha256": "ea8fac7c65fb589b0d53560f5251f74f9e9b243478dcb6b3ea79b5e36449c8d9",
+    "bytes": 1256,
+    "mementoDatetime": "Wed, 01 Jan 2020 23:10:47 GMT"
+  },
+  {
+    "file": "available-2024.json",
+    "url": "https://archive.org/wayback/available?url=example.com&timestamp=20240101",
+    "recordedAt": "2026-11-10T22:46:53.220600+00:00",
+    "status": 200,
+    "contentType": "application/json",
+    "finalUrl": "https://archive.org/wayback/available?url=example.com&timestamp=20240101",
+    "sha256": "0a99f853ab605387693aeb0ca9cb0432d553c25b392ea6508aef014e4e4fa5e9",
+    "bytes": 223,
+    "mementoDatetime": null
+  },
+  {
+    "file": "snapshot-2024.html",
+    "url": "https://web.archive.org/web/20240101235841id_/http://example.com/",
+    "recordedAt": "2026-11-10T22:47:16.172056+00:00",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "finalUrl": "https://web.archive.org/web/20240101235841id_/http://example.com/",
+    "sha256": "ea8fac7c65fb589b0d53560f5251f74f9e9b243478dcb6b3ea79b5e36449c8d9",
+    "bytes": 1256,
+    "mementoDatetime": "Mon, 01 Jan 2024 23:58:41 GMT"
+  }
+]
