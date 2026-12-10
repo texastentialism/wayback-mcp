@@ -29,4 +29,4 @@ TypeScript (ESM), Node >= 22, npm, `@modelcontextprotocol/sdk` 1.x, zod, linkedo
 - Test (offline): `npm test`
 - Typecheck: `npm run check`
 - Live smoke: `npm run smoke`
-- Register: `claude mcp add --transport stdio --scope user wayback -- node /absolute/path/to/wayback-mcp/dist/index.js`
+- Register: `claude mcp add --transport stdio --scope project wayback -- node /absolute/path/to/wayback-mcp/dist/index.js`

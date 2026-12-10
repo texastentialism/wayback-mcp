@@ -2,23 +2,19 @@
 
 > Ask what a page used to say.
 
-A read-only connector between your AI assistant and the Internet Archive's Wayback Machine. Find the copy of a page nearest a date, read it as clean text, and see what changed between two dates. No API key. No account. Nothing saved to disk.
+A read-only connector between your AI assistant and the Internet Archive's Wayback Machine. Find the copy of a page nearest a date, read it as clean text, and see what changed between two dates.
 
-It runs locally as a Model Context Protocol (MCP) server, built with TypeScript and npm. It never saves pages to the Internet Archive and never touches your client configuration.
+It runs locally as a Model Context Protocol (MCP) server, built with TypeScript and npm. It needs no API key or account, saves nothing to disk or to the Internet Archive, and doesn't change your client configuration.
 
 ## What It's For
 
-Pages change. A warranty page gets rewritten, a pricing page drops a plan, a source goes offline. This lets an assistant check the archived copy before it tells you what a page says, or used to say.
+Web pages get rewritten or taken down. This lets an assistant check the archived copy before it tells you what a page says, or used to say.
 
 Ask things like:
 
 - "What did this pricing page say in January 2024?"
 - "Show me what changed on this policy page between these two dates"
 - "When was this page first archived, and how often since?"
-
-## How It Was Built
-
-Built with OpenAI Codex and Claude Code. It ships with 40 offline tests and a live check against the Archive.
 
 ## Install And Run
 
@@ -34,7 +30,7 @@ npm run check
 npm run smoke
 ```
 
-The lockfile pins dependency versions. `npm test` is offline; `npm run smoke` makes a small number of public archive requests and fails if the live checks fail. Network failures do not turn into passing or skipped live checks.
+The lockfile pins dependency versions. `npm test` is offline. `npm run smoke` makes a small number of public archive requests, and a network failure makes it fail.
 
 To launch the server directly:
 
@@ -115,7 +111,7 @@ Search the CDX index, with bounded results and filters.
 }
 ```
 
-CDX filters use the archive's regex syntax. Digest collapse removes adjacent duplicate digests, not every duplicate in the result set. Pattern results are generally ordered by URL and then timestamp. Pagination exposes whether more rows were observed via one-row lookahead. Offset pagination is intended for modest queries; it is not an efficient whole-archive crawler.
+CDX filters use the archive's regex syntax. Digest collapse removes only adjacent duplicate digests; duplicates elsewhere in the results stay. Pattern results are generally ordered by URL and then timestamp. Pagination exposes whether more rows were observed via one-row lookahead. Offset pagination suits modest queries and is slow for crawling a whole site's archive.
 
 ### `wayback_nearest`
 
@@ -125,7 +121,7 @@ Find the closest accessible snapshot to a date through the availability API.
 {"url":"https://example.com/","date":"2020-01-01"}
 ```
 
-`date` accepts `YYYY-MM-DD`, a 14-digit capture timestamp, or an ISO UTC datetime. A returned snapshot may be before or after the requested date. No capture means none was returned as currently accessible, not that the page never existed.
+`date` accepts `YYYY-MM-DD`, a 14-digit capture timestamp, or an ISO UTC datetime. A returned snapshot may be before or after the requested date. An empty result means the archive returned no accessible capture. The page may still have existed.
 
 ### `wayback_fetch`
 
@@ -159,7 +155,7 @@ Compare readable content from two captures of one URL and return a unified diff.
 }
 ```
 
-`format` is `text` (default) or `markdown`; `context` is 0–10 lines, default 3. `maxChars` bounds the returned patch, from 100–100,000 characters, default 30,000. Each input must fit the 200,000-character extraction limit; incomplete inputs produce an error rather than a misleading partial comparison. This is a content diff, not a visual, HTML source, image, or layout diff. The two example captures happen to have the same content.
+`format` is `text` (default) or `markdown`; `context` is 0–10 lines, default 3. `maxChars` bounds the returned patch, from 100–100,000 characters, default 30,000. Each input must fit the 200,000-character extraction limit; incomplete inputs produce an error rather than a misleading partial comparison. It compares extracted text only. Changes to visuals, HTML source, images, or layout won't show.
 
 ### `wayback_history`
 
@@ -186,7 +182,7 @@ Summary counts describe the returned page after filters and collapse. They do no
 - Allow only selected HTTPS Internet Archive API and replay paths, validating every redirect. A redirect to the live website fails instead of fetching current content.
 - Stop after 5 redirects; apply a 30-second request timeout including body reads; reject responses above 2 MiB of received body bytes.
 
-These are per-process safeguards. Multiple client processes do not share their throttle or cache. The defaults are implementation choices, not a claimed Internet Archive quota. If archive access is unavailable, the tool returns an error and never substitutes a live page or fabricated snapshot.
+These are per-process safeguards. Multiple client processes do not share their throttle or cache. The defaults are this project's own choices and are not an Internet Archive quota. If archive access is unavailable, the tool returns an error and never substitutes a live page or fabricated snapshot.
 
 You are responsible for following the [Internet Archive's Terms of Use](https://archive.org/about/terms.php) when you use this tool. This project is not affiliated with the Internet Archive.
 
@@ -199,15 +195,19 @@ Offline tests exercise request construction, upstream parsing, content cleanup, 
 ## Limits And Troubleshooting
 
 - Archive exclusions, access restrictions, outages, and missing resources can prevent a replay even when the CDX index lists a capture.
-- A replay can select a nearby capture or redirect to a different original URL; provenance matters when making historical claims.
-- Text extraction is deterministic cleanup, not a guarantee of article-only text. Dynamic content may be missing.
-- Tool output can contain a historical page's misleading claims or prompt-injection text. Treat it as material to inspect, not authority to change the assistant's instructions.
+- A replay can select a nearby capture or redirect to a different original URL; check the returned timestamp and URL before you cite a capture.
+- Extracted text can include navigation or other non-article text. Dynamic content may be missing.
+- Tool output can contain a historical page's misleading claims or prompt-injection text. Treat it as material to inspect, and don't let it change the assistant's instructions.
 - On startup failure, run `npm run build` and check the absolute build and Node paths. On HTTP 429, allow the cooldown to expire; avoid launching more clients as a workaround.
-- Nothing listens on a network port. Client configuration examples are opt-in; no global config, account, or API key is required.
+- Nothing listens on a network port. Client configuration examples are opt-in.
 
-## Status
+## Contributing
 
-A personal tool, shared as is. Issues and pull requests are welcome. Response times vary.
+Issues and pull requests are welcome.
+
+## How It Was Built
+
+Built with OpenAI Codex and Claude Code.
 
 ## License
 
