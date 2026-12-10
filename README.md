@@ -167,16 +167,16 @@ List captures and summarize the returned page by year or month. Accepts all `way
 
 ```json
 {
-  "url": "example.com/*",
+  "url": "python.org/about/*",
   "matchType": "prefix",
-  "from": "2020",
-  "to": "2020",
+  "from": "2024",
+  "to": "2024",
   "groupBy": "month",
   "limit": 100
 }
 ```
 
-Summary counts describe the returned page after filters and collapse. They do not estimate total historical captures, missing captures, or website traffic. Narrow the URL/date range or use offsets to inspect another page.
+Summary counts describe the returned page after filters and collapse. They do not estimate total historical captures, missing captures, or website traffic. Narrow the URL/date range or use offsets to inspect another page. Captures whose archived URL holds a username, password, or literal `*` are left out of the page and counted in `skippedCount`.
 
 ## API Courtesy And Bounds
 

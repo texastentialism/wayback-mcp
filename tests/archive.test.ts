@@ -45,3 +45,15 @@ test('input validation rejects bad schemes, userinfo, invalid dates, reversed ra
  assert.equal(searchSchema.safeParse({url:'example.com',from:'2021',to:'2020'}).success,false);
  assert.equal(searchSchema.safeParse({url:'example.com',filters:['fl:original']}).success,false);
 });
+test('a CDX row whose original URL has a username is skipped and counted, not fatal (live row seen 2026-12-10)',async()=>{
+ const body=JSON.stringify([["timestamp","original","mimetype","statuscode","digest","length"],
+  ["20200101231047","https://example.com/","text/html","200","JI6OR3QR4CI526JD6TMMNZNV4QPMPQCH","1226"],
+  ["20200103010506","http://bob@example.com/","text/html","200","JI6OR3QR4CI526JD6TMMNZNV4QPMPQCH","1226"],
+  ["20200104000000","https://example.com/","text/html","200","JI6OR3QR4CI526JD6TMMNZNV4QPMPQCH","1226"]]);
+ const {api}=service(body);
+ const result=await api.search({url:'https://example.com/',limit:2});
+ assert.equal(result.returnedCount,1); assert.equal(result.skippedCount,1); assert.equal(result.hasMore,true);
+ assert.ok(result.captures.every(c=>!c.original.includes('@')));
+ const history=await api.history({url:'https://example.com/',limit:5});
+ assert.equal(history.returnedCount,2); assert.equal(history.skippedCount,1); assert.equal(history.hasMore,false);
+});

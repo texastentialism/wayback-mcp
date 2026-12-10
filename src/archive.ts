@@ -50,7 +50,9 @@ export interface Capture {timestamp:string;original:string;mimetype:string;statu
 const fields=['timestamp','original','mimetype','statuscode','digest','length'] as const;
 function parseJson(body:string):unknown {try{return JSON.parse(body);}catch{throw new Error('Internet Archive returned invalid JSON. Try again later.');}}
 function replayUrl(ts:string,url:string,raw=false){const original=new URL(url);original.hash='';return `https://web.archive.org/web/${ts}${raw?'id_':''}/${original.href}`;}
-function parseCdx(body:string):Capture[] {
+// A CDX row whose original URL carries credentials (the index holds rows like http://bob@example.com/)
+// or is otherwise unusable is skipped and counted, so one odd capture can't fail the whole search.
+function parseCdx(body:string):(Capture|null)[] {
  const data=parseJson(body);
  if(!Array.isArray(data))throw new Error('Invalid CDX response: expected an array.');
  if(!data.length)return [];
@@ -59,7 +61,8 @@ function parseCdx(body:string):Capture[] {
  return rows.map(row=>{
   if(!Array.isArray(row)||row.length!==header.length||!row.every(v=>typeof v==='string'))throw new Error('Invalid CDX capture row.');
   const record=Object.fromEntries(fields.map(f=>[f,row[header.indexOf(f)]])) as Omit<Capture,'replayUrl'>;
-  if(!validTimestamp(record.timestamp)||!validUrl(record.original))throw new Error('Invalid CDX timestamp or original URL.');
+  if(!validTimestamp(record.timestamp))throw new Error('Invalid CDX timestamp.');
+  if(!validUrl(record.original))return null;
   return {...record,replayUrl:replayUrl(record.timestamp,record.original)};
  });
 }
@@ -73,8 +76,8 @@ export class ArchiveService {
   url.searchParams.set('limit',String(args.limit+1));url.searchParams.set('offset',String(args.offset));
   for(const key of ['matchType','from','to','collapse'] as const)if(args[key])url.searchParams.set(key,args[key]!);
   for(const filter of args.filters)url.searchParams.append('filter',filter);
-  const response=await this.http.get(url.href);const all=parseCdx(response.body);const captures=all.slice(0,args.limit);const hasMore=all.length>args.limit;
-  return {url:args.url,captures,returnedCount:captures.length,hasMore,nextOffset:hasMore?args.offset+args.limit:null,offset:args.offset,limit:args.limit,sourceUrl:response.url,cached:response.cached,ordering:'CDX URL-key order, then capture timestamp; not globally chronological for URL patterns.'};
+  const response=await this.http.get(url.href);const all=parseCdx(response.body);const page=all.slice(0,args.limit);const captures=page.filter((c):c is Capture=>c!==null);const skippedCount=page.length-captures.length;const hasMore=all.length>args.limit;
+  return {url:args.url,captures,returnedCount:captures.length,...(skippedCount?{skippedCount,skippedNote:'Skipped captures whose archived URL has a username, password, or literal * in it, or is not an HTTP(S) URL. The Wayback Machine cannot replay those as normal pages.'}:{}),hasMore,nextOffset:hasMore?args.offset+args.limit:null,offset:args.offset,limit:args.limit,sourceUrl:response.url,cached:response.cached,ordering:'CDX URL-key order, then capture timestamp; not globally chronological for URL patterns.'};
  }
  async history(input:unknown) {
   const {groupBy,...args}=historySchema.parse(input);const page=await this.search(args);
